@@ -11,7 +11,7 @@ x-service: &service
 services:
   db:
     <<: *service
-    image: postgres:17.6-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: study_spaces
       POSTGRES_USER: study_spaces
@@ -84,7 +84,7 @@ services:
   # Plain HTTP entry point. Removes client-sent identity headers; only the auth snippet sets them.
   edge:
     <<: *service
-    image: caddy:2.11.2-alpine
+    image: caddy:2-alpine
     environment:
       USER_ID_HEADER: ${USER_ID_HEADER:-X-User-Id}
       USER_NAME_HEADER: ${USER_NAME_HEADER:-X-User-Name}
