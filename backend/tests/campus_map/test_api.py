@@ -71,7 +71,9 @@ def client(db: Engine, tmp_path: Path, datasets_dir: Path) -> Iterator[TestClien
     )
     app.dependency_overrides[get_session] = test_session
     app.dependency_overrides[get_services] = lambda: services
-    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, auth_mode="demo")
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None, auth_mode="demo", dummy_is_admin=False
+    )
     try:
         with TestClient(app) as client:
             yield client

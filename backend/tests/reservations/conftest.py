@@ -58,7 +58,7 @@ def policy(tmp_path: Path) -> Settings:
         ),
         encoding="utf-8",
     )
-    return Settings(_env_file=None, auth_mode="demo", map_floors_dir=floors)
+    return Settings(_env_file=None, auth_mode="demo", dummy_is_admin=False, map_floors_dir=floors)
 
 
 class FakeRoomPhotos:

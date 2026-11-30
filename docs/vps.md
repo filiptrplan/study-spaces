@@ -25,7 +25,7 @@ For real identities set `AUTH_MODE=proxy`. The app has no login of its own then.
 
 To add [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) (Google, GitHub, OIDC, ...): add it as a service on the `app` network in `compose.prod.yaml` (with `--reverse-proxy=true --set-xauthrequest=true`), then copy `deploy/vps/auth/oauth2-proxy.caddy.example` to `oauth2-proxy.caddy`. Authelia and Authentik work the same way with their own `forward_auth` snippet. Pass `/api/v1/events` through your TLS proxy unbuffered (server-sent events), and keep `APP_BIND` on loopback or firewall the port.
 
-`ADMIN_EMAILS` (a JSON list, e.g. `["me@example.com"]`) are the emails that get the admin pages. `AUTH_MODE=demo` skips login and makes everyone one shared user: only for trying the app out.
+`ADMIN_EMAILS` (a JSON list, e.g. `["me@example.com"]`) are the emails that get the admin pages. `AUTH_MODE=demo` skips login: each device gets its own random user, Profile can switch to any user id, and everyone may open the admin pages. Only for trying the app out.
 
 ## Other settings
 

@@ -30,8 +30,11 @@ class Settings(BaseSettings):
     # Same as admin_user_ids, by the email the proxy sends in user_id_header.
     admin_emails: list[str] = Field(default_factory=list)
     dummy_user_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
+    # Demo mode: let a client pick its user (X-Demo-User-Id header or the cookie below).
     dummy_auth_allow_header: bool = True
-    dummy_is_admin: bool = False
+    demo_cookie_name: str = "demo_user_id"
+    # Demo mode: everyone may open the admin pages.
+    dummy_is_admin: bool = True
     dummy_admin_allow_header: bool = True
     social_enabled: bool = False
     # Campus map: fetched ETH bookings and campus datasets are cached here.

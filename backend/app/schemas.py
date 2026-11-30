@@ -22,3 +22,5 @@ class UserResponse(BaseModel):
     name: str
     email: str | None
     photo_url: str | None = None
+    # Demo mode: anyone may switch user and open the admin pages.
+    demo: bool = False

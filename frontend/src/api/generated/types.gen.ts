@@ -2500,6 +2500,10 @@ export type UpdateSpaceRequest = {
  */
 export type UserResponse = {
     /**
+     * Demo
+     */
+    demo?: boolean;
+    /**
      * Email
      */
     email: string | null;

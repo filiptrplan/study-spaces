@@ -1,4 +1,7 @@
+import { ensureDemoUserId } from '../domain/demoUser';
 import { client } from './generated/client.gen';
+
+ensureDemoUserId();
 
 client.setConfig({
   baseUrl:

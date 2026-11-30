@@ -1,6 +1,7 @@
 import { ActionIcon, Alert, Avatar, Button, Card, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { DemoCard } from '../components/DemoCard';
 import { Icon } from '../components/Icon';
 import { Screen, ScreenHeader, ScreenMain } from '../components/Screen';
 import { SectionLabel } from '../components/SectionLabel';
@@ -66,6 +67,12 @@ export function ProfileScreen() {
             <Card component="section" aria-label="Appearance settings">
               <ThemeSwitch />
             </Card>
+            {user.demo && (
+              <>
+                <SectionLabel>Demo</SectionLabel>
+                <DemoCard userId={user.id} />
+              </>
+            )}
           </>
         ) : isPending ? (
           <Text role="status" c="dimmed">

@@ -4177,6 +4177,11 @@
       },
       "UserResponse": {
         "properties": {
+          "demo": {
+            "default": false,
+            "title": "Demo",
+            "type": "boolean"
+          },
           "email": {
             "anyOf": [
               {

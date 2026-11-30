@@ -69,6 +69,12 @@ def guest_name(user_id: UUID) -> str:
     return f"Guest {user_id.int % 10000:04d}"
 
 
+def demo_name(user_id: UUID, settings: Settings) -> str:
+    if user_id == settings.dummy_user_id:
+        return "Demo user"
+    return f"Demo user {user_id.int % 10000:04d}"
+
+
 def get_current_user(
     request: HTTPConnection, settings: Annotated[Settings, Depends(get_settings)]
 ) -> UUID:
@@ -85,10 +91,18 @@ def get_current_user(
         return uuid5(USER_NAMESPACE, f"guest:{token}")
     if not settings.dummy_auth_allow_header:
         return settings.dummy_user_id
+    header = request.headers.get("X-Demo-User-Id")
+    if header is not None:
+        try:
+            return UUID(header)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="X-Demo-User-Id must be a UUID") from exc
+    # The app gives each device its own random id in this cookie (Profile can change it).
+    # A cookie, not only the header, so the events stream (EventSource) sends it too.
     try:
-        return UUID(request.headers.get("X-Demo-User-Id", str(settings.dummy_user_id)))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail="X-Demo-User-Id must be a UUID") from exc
+        return UUID(request.cookies.get(settings.demo_cookie_name, ""))
+    except ValueError:
+        return settings.dummy_user_id
 
 
 def get_current_admin(
@@ -127,7 +141,7 @@ def get_me(
     response.headers["Cache-Control"] = "no-store"
     profile = session.get(UserProfile, user_id)
     if settings.auth_mode == "demo":
-        name, email = "Demo user", None
+        name, email = demo_name(user_id, settings), None
     elif settings.auth_mode == "guest":
         name, email = guest_name(user_id), None
     else:
@@ -151,7 +165,13 @@ def get_me(
         name = profile.name
         if profile.photo:
             photo_url = "data:image/png;base64," + b64encode(profile.photo).decode("ascii")
-    return UserResponse(id=user_id, name=name, email=email, photo_url=photo_url)
+    return UserResponse(
+        id=user_id,
+        name=name,
+        email=email,
+        photo_url=photo_url,
+        demo=settings.auth_mode == "demo" and settings.dummy_auth_allow_header,
+    )
 
 
 def prepare_photo(photo: UploadFile) -> bytes:

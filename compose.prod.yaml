@@ -41,10 +41,11 @@ services:
       ADMIN_EMAILS: ${ADMIN_EMAILS:-[]}
       ADMIN_USER_IDS: ${ADMIN_USER_IDS:-[]}
       SOCIAL_ENABLED: ${SOCIAL_ENABLED:-true}
-      # Demo mode is for trying the app out only; never let a client pick its identity.
-      DUMMY_AUTH_ALLOW_HEADER: "false"
+      # Only used with AUTH_MODE=demo (for trying the app out): each device is its own
+      # user, anyone can switch user on Profile and everyone may open the admin pages.
+      DUMMY_AUTH_ALLOW_HEADER: ${DUMMY_AUTH_ALLOW_HEADER:-true}
       DUMMY_ADMIN_ALLOW_HEADER: "false"
-      DUMMY_IS_ADMIN: ${DUMMY_IS_ADMIN:-false}
+      DUMMY_IS_ADMIN: ${DUMMY_IS_ADMIN:-true}
       MAP_CACHE_DIR: /app/.cache/campus-map
     volumes:
       - map_cache:/app/.cache

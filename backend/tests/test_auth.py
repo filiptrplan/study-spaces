@@ -9,7 +9,7 @@ from PIL import Image
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
-from app.auth import get_current_user
+from app.auth import get_current_admin, get_current_user
 from app.config import Settings, get_settings
 from app.database import get_session
 from app.main import app
@@ -54,6 +54,30 @@ def test_demo_identity():
     with pytest.raises(HTTPException) as error:
         identity({"X-Demo-User-Id": "invalid"}, auth_mode="demo")
     assert error.value.status_code == 400
+
+
+def test_demo_identity_from_device_cookie():
+    device = uuid4()
+    cookie = {"cookie": f"demo_user_id={device}"}
+    assert identity(cookie, auth_mode="demo") == device
+    # The header still wins, and a broken cookie falls back to the shared user.
+    other = uuid4()
+    assert identity({**cookie, "X-Demo-User-Id": str(other)}, auth_mode="demo") == other
+    default = identity({}, auth_mode="demo")
+    assert identity({"cookie": "demo_user_id=nonsense"}, auth_mode="demo") == default
+    assert identity(cookie, auth_mode="demo", dummy_auth_allow_header=False) == default
+    with pytest.raises(HTTPException):
+        identity(cookie, auth_mode="proxy")
+    with pytest.raises(HTTPException):
+        identity(cookie, auth_mode="guest")
+
+
+def test_demo_users_are_admins_by_default():
+    request = Request({"type": "http", "headers": []})
+    user = uuid4()
+    assert get_current_admin(request, user, Settings(_env_file=None, auth_mode="demo")) == user
+    with pytest.raises(HTTPException):
+        get_current_admin(request, user, Settings(_env_file=None, auth_mode="proxy"))
 
 
 @pytest.mark.parametrize("path", ["/api/v1/me", "/api/v1/me/reservation", "/api/v1/admin/spaces"])
@@ -120,6 +144,7 @@ def test_proxy_profile(profile_client, headers, name):
         "name": name,
         "email": "student@ethz.ch",
         "photo_url": None,
+        "demo": False,
     }
     assert response.headers["Cache-Control"] == "no-store"
 
@@ -142,9 +167,10 @@ def test_demo_profile(profile_client, allow_header):
     assert response.status_code == 200
     assert response.json() == {
         "id": str(other if allow_header else settings.dummy_user_id),
-        "name": "Demo user",
+        "name": f"Demo user {other.int % 10000:04d}" if allow_header else "Demo user",
         "email": None,
         "photo_url": None,
+        "demo": allow_header,
     }
     assert response.headers["Cache-Control"] == "no-store"
 
