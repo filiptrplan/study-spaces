@@ -1,6 +1,7 @@
-/* Demo mode identity. Each device picks a random user id on its first visit and
-   keeps it in a cookie, which the backend reads in demo mode only (other modes
-   ignore it). A cookie rather than a header so the events stream sends it too. */
+/* "Set user ID" on Profile (guest and demo mode): the chosen user id is kept in
+   a cookie the backend reads before the device's own account. A cookie rather
+   than a header so the events stream sends it too. Without it, guest mode gives
+   each device its own random account. */
 
 const COOKIE = 'demo_user_id';
 const UUID_PATTERN =
@@ -29,7 +30,7 @@ export function setDemoUserId(id: string) {
   document.cookie = `${COOKIE}=${id.trim().toLowerCase()}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
-/** Gives this device its own random user on its first visit. */
-export function ensureDemoUserId() {
-  if (!demoUserId()) setDemoUserId(randomUserId());
+/** Back to this device's own account (guest mode) or the shared demo user. */
+export function clearDemoUserId() {
+  document.cookie = `${COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
 }

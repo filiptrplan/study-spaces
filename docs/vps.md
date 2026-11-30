@@ -15,7 +15,7 @@ Update with `git pull && docker compose -f compose.prod.yaml up -d --build`. Dat
 
 ## Public testing (default)
 
-With `AUTH_MODE=guest` anyone who opens the site gets their own anonymous account ("Guest 1234"), stored in a cookie, so bookings, friends and study parties work between people with no sign-up. They can rename themselves on Profile. Clearing cookies or switching browser makes a new account, and nothing stops someone creating many, so use it for testing, not as real identity.
+With `AUTH_MODE=guest` anyone who opens the site gets their own anonymous account ("Guest 1234"), stored in a cookie, so bookings, friends and study parties work between people with no sign-up. They can rename themselves on Profile. While `GUEST_DEMO_TOOLS=true` (the default) anyone can also open the admin pages and switch to any user id on Profile, so it is for demos only: set it to `false` to keep accounts private and admin limited to `ADMIN_USER_IDS`. Clearing cookies or switching browser makes a new account, and nothing stops someone creating many, so use it for testing, not as real identity.
 
 To be an admin, open the site, go to `/api/v1/me` in the same browser, copy the `id` into `ADMIN_USER_IDS` in `.env` (a JSON list) and restart the backend. The id is derived from a secret in your cookie, so knowing it doesn't let anyone else act as you. Keep that browser's cookie; the admin account is tied to it.
 
@@ -25,7 +25,7 @@ For real identities set `AUTH_MODE=proxy`. The app has no login of its own then.
 
 To add [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) (Google, GitHub, OIDC, ...): add it as a service on the `app` network in `compose.prod.yaml` (with `--reverse-proxy=true --set-xauthrequest=true`), then copy `deploy/vps/auth/oauth2-proxy.caddy.example` to `oauth2-proxy.caddy`. Authelia and Authentik work the same way with their own `forward_auth` snippet. Pass `/api/v1/events` through your TLS proxy unbuffered (server-sent events), and keep `APP_BIND` on loopback or firewall the port.
 
-`ADMIN_EMAILS` (a JSON list, e.g. `["me@example.com"]`) are the emails that get the admin pages. `AUTH_MODE=demo` skips login: each device gets its own random user, Profile can switch to any user id, and everyone may open the admin pages. Only for trying the app out.
+`ADMIN_EMAILS` (a JSON list, e.g. `["me@example.com"]`) are the emails that get the admin pages. `AUTH_MODE=demo` skips login and makes everyone one shared user (Profile can switch to any user id, and everyone may open the admin pages): only for trying the app out.
 
 ## Other settings
 

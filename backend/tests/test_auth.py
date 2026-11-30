@@ -68,8 +68,6 @@ def test_demo_identity_from_device_cookie():
     assert identity(cookie, auth_mode="demo", dummy_auth_allow_header=False) == default
     with pytest.raises(HTTPException):
         identity(cookie, auth_mode="proxy")
-    with pytest.raises(HTTPException):
-        identity(cookie, auth_mode="guest")
 
 
 def test_demo_users_are_admins_by_default():
@@ -390,3 +388,27 @@ def test_guest_without_cookie_is_unauthenticated():
         identity({}, auth_mode="guest")
     with pytest.raises(HTTPException):
         identity({"cookie": "guest_token=short"}, auth_mode="guest")
+
+
+def test_guest_can_switch_to_a_chosen_user():
+    token = "x" * 40
+    own = identity({"cookie": f"guest_token={token}"}, auth_mode="guest")
+    chosen = uuid4()
+    both = {"cookie": f"guest_token={token}; demo_user_id={chosen}"}
+    assert identity(both, auth_mode="guest") == chosen
+    assert identity({"cookie": f"demo_user_id={chosen}"}, auth_mode="guest") == chosen
+    # A broken choice falls back to the device's own account, and the tools can be off.
+    broken = {"cookie": f"guest_token={token}; demo_user_id=nonsense"}
+    assert identity(broken, auth_mode="guest") == own
+    assert identity(both, auth_mode="guest", guest_demo_tools=False) == own
+
+
+def test_guests_are_admins_unless_tools_are_off():
+    request = Request({"type": "http", "headers": []})
+    user = uuid4()
+    open_settings = Settings(_env_file=None, auth_mode="guest")
+    assert get_current_admin(request, user, open_settings) == user
+    with pytest.raises(HTTPException):
+        get_current_admin(
+            request, user, Settings(_env_file=None, auth_mode="guest", guest_demo_tools=False)
+        )

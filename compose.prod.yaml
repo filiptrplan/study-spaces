@@ -36,13 +36,14 @@ services:
       DATABASE_URL: postgresql+psycopg://study_spaces:${POSTGRES_PASSWORD}@db:5432/study_spaces
       AUTH_MODE: ${AUTH_MODE:-guest}
       GUEST_COOKIE_SECURE: ${GUEST_COOKIE_SECURE:-true}
+      GUEST_DEMO_TOOLS: ${GUEST_DEMO_TOOLS:-true}
       USER_ID_HEADER: ${USER_ID_HEADER:-X-User-Id}
       USER_NAME_HEADER: ${USER_NAME_HEADER:-X-User-Name}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-[]}
       ADMIN_USER_IDS: ${ADMIN_USER_IDS:-[]}
       SOCIAL_ENABLED: ${SOCIAL_ENABLED:-true}
-      # Only used with AUTH_MODE=demo (for trying the app out): each device is its own
-      # user, anyone can switch user on Profile and everyone may open the admin pages.
+      # Only used with AUTH_MODE=demo (for trying the app out): anyone can switch user
+      # on Profile and everyone may open the admin pages.
       DUMMY_AUTH_ALLOW_HEADER: ${DUMMY_AUTH_ALLOW_HEADER:-true}
       DUMMY_ADMIN_ALLOW_HEADER: "false"
       DUMMY_IS_ADMIN: ${DUMMY_IS_ADMIN:-true}

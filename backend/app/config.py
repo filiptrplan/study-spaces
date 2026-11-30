@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Guest mode: every browser gets its own anonymous account, kept in this cookie.
     guest_cookie_name: str = "guest_token"
     guest_cookie_secure: bool = True
+    # Guest mode: anyone may open the admin pages and switch to any user id on Profile
+    # (the demo_cookie_name cookie). For trying the app out with several people.
+    guest_demo_tools: bool = True
     # Proxy mode: the headers the authenticating reverse proxy sets.
     user_id_header: str = "X-User-Id"
     user_name_header: str = "X-User-Name"
@@ -32,6 +35,7 @@ class Settings(BaseSettings):
     dummy_user_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     # Demo mode: let a client pick its user (X-Demo-User-Id header or the cookie below).
     dummy_auth_allow_header: bool = True
+    # The user id chosen on Profile (demo mode, and guest mode with guest_demo_tools).
     demo_cookie_name: str = "demo_user_id"
     # Demo mode: everyone may open the admin pages.
     dummy_is_admin: bool = True

@@ -85,6 +85,8 @@ def get_current_user(
             raise HTTPException(status_code=401, detail="Authentication required")
         return uuid5(USER_NAMESPACE, email)
     if settings.auth_mode == "guest":
+        if settings.guest_demo_tools and (chosen := chosen_user(request, settings)):
+            return chosen
         token = request.cookies.get(settings.guest_cookie_name, "")
         if len(token) < 32:
             raise HTTPException(status_code=401, detail="Authentication required")
@@ -97,12 +99,25 @@ def get_current_user(
             return UUID(header)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="X-Demo-User-Id must be a UUID") from exc
-    # The app gives each device its own random id in this cookie (Profile can change it).
-    # A cookie, not only the header, so the events stream (EventSource) sends it too.
+    return chosen_user(request, settings) or settings.dummy_user_id
+
+
+def chosen_user(request: HTTPConnection, settings: Settings) -> UUID | None:
+    """The user id picked on Profile ("Set user ID"), kept in a cookie.
+
+    A cookie, not a header, so the events stream (EventSource) sends it too.
+    """
     try:
         return UUID(request.cookies.get(settings.demo_cookie_name, ""))
     except ValueError:
-        return settings.dummy_user_id
+        return None
+
+
+def demo_tools(settings: Settings) -> bool:
+    """Whether anyone may switch user and open the admin pages."""
+    if settings.auth_mode == "guest":
+        return settings.guest_demo_tools
+    return settings.auth_mode == "demo" and settings.dummy_auth_allow_header
 
 
 def get_current_admin(
@@ -110,6 +125,8 @@ def get_current_admin(
     user_id: Annotated[UUID, Depends(get_current_user)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> UUID:
+    if settings.auth_mode == "guest" and settings.guest_demo_tools:
+        return user_id
     if settings.auth_mode != "demo":
         if user_id in settings.admin_ids:
             return user_id
@@ -170,7 +187,7 @@ def get_me(
         name=name,
         email=email,
         photo_url=photo_url,
-        demo=settings.auth_mode == "demo" and settings.dummy_auth_allow_header,
+        demo=demo_tools(settings),
     )
 
 

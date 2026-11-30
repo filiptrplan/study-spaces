@@ -1,17 +1,26 @@
 import { Button, Card, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { isUserId, randomUserId, setDemoUserId } from '../domain/demoUser';
+import {
+  clearDemoUserId,
+  demoUserId,
+  isUserId,
+  randomUserId,
+  setDemoUserId,
+} from '../domain/demoUser';
 
-/** Demo mode only: open the admin pages, or become another user. Switching
-    reloads the app so every query and the events stream use the new user. */
+/** Open the admin pages, or become another user (when `/me` says `demo`).
+    Switching reloads the app so every query and the events stream use the new user. */
 export function DemoCard({ userId }: { userId: string }) {
   const [value, setValue] = useState(userId);
   const valid = isUserId(value);
   const changed = value.trim().toLowerCase() !== userId.toLowerCase();
 
-  function become(id: string) {
-    setDemoUserId(id);
+  const switched = demoUserId() !== undefined;
+
+  function become(id?: string) {
+    if (id) setDemoUserId(id);
+    else clearDemoUserId();
     window.location.reload();
   }
 
@@ -55,6 +64,11 @@ export function DemoCard({ userId }: { userId: string }) {
               New user
             </Button>
           </div>
+          {switched && (
+            <Button variant="quiet" onClick={() => become()}>
+              Back to my account
+            </Button>
+          )}
         </form>
       </div>
     </Card>
