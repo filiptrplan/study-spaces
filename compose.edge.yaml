@@ -1,0 +1,13 @@
+# Only for the deployment behind the shared wildcard proxy, on top of compose.prod.yaml:
+#   docker compose -f compose.prod.yaml -f compose.edge.yaml up -d --build
+# Kept separate so that compose.prod.yaml still starts where no `edge` network exists.
+services:
+  edge:
+    networks: [edge]
+    labels:
+      caddy: http://studyspaces.trplan.si
+      caddy.reverse_proxy: "{{upstreams 80}}"
+
+networks:
+  edge:
+    external: true
