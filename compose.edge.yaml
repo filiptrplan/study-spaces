@@ -3,6 +3,8 @@
 # Kept separate so that compose.prod.yaml still starts where no `edge` network exists.
 services:
   edge:
+    # The proxy reaches it over the `edge` network, so drop the host port from compose.prod.yaml.
+    ports: !reset []
     networks: [edge]
     labels:
       caddy: http://studyspaces.trplan.si
